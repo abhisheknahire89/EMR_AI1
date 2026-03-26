@@ -1,4 +1,4 @@
-﻿using Audit.SqlServer.Providers;
+using Audit.SqlServer.Providers;
 using DanpheEMR.CommonTypes;
 using DanpheEMR.Controllers.Settings.DTO;
 using DanpheEMR.Core.Caching;
@@ -248,7 +248,17 @@ namespace DanpheEMR
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
-            app.UseDeveloperExceptionPage();
+            // IMPORTANT: Only show developer exceptions in dev mode, not in production
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            else
+            {
+                app.UseExceptionHandler("/Home/Error");
+                // Optionally add HSTS for production environments
+                // app.UseHsts();
+            }
             app.UseMiddleware<RewindMiddleWare>();
             //start--for rbac-testing--sudarshanr--2march-2017
             app.UseSession();
